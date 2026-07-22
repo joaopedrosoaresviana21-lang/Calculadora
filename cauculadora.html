@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHAMITO 999</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #telaLogin {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            width: 300px;
+            display: block;
+        }
+
+        #telaCalculadora {
+            background: white;
+            border-radius: 15px;
+            width: 320px;
+            display: none;
+        }
+
+        h1 {
+            color: #1a1a2e;
+            margin: 10px 0;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #FFD700;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #FFA500;
+        }
+
+        button:active {
+            background: #FF8C00;
+        }
+
+        .header {
+            background: #FFD700;
+            padding: 15px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .calculadora {
+            padding: 20px;
+        }
+
+        .display {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: right;
+            min-height: 60px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-all;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+        }
+
+        .expressao-display {
+            font-size: 16px;
+            color: #666;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-all;
+            max-width: 100%;
+            line-height: 1.3;
+            text-align: right;
+            width: 100%;
+        }
+
+        .resultado-display {
+            font-weight: bold;
+            color: #1a1a2e;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-all;
+            max-width: 100%;
+            line-height: 1.2;
+            text-align: right;
+            width: 100%;
+            transition: font-size 0.3s ease;
+        }
+
+        .botoes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .botoes button {
+            padding: 15px;
+            font-size: 18px;
+        }
+
+        .btn-numero {
+            background: #e0e0e0;
+        }
+
+        .btn-operador {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-funcao {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-igual {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .lista-usuarios {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .usuario-item {
+            background: #f0f0f0;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .usuario-item:hover {
+            background: #e0e0e0;
+        }
+
+        .badge-facil {
+            display: none;
+            background: #4CAF50;
+            color: white;
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="telaLogin">
+        <h1>🧮 CHAMITO 999</h1>
+        <p>Digite seu nome:</p>
+        <input type="text" id="nomeInput" placeholder="Seu nome aqui">
+        <br>
+        <button onclick="entrar()">🚀 ENTRAR</button>
+        <div id="listaUsuarios" class="lista-usuarios"></div>
+    </div>
+
+    <!-- TELA DA CALCULADORA -->
+    <div id="telaCalculadora">
+        <div class="header">
+            <span id="nomeUsuario" style="font-weight: bold;"></span>
+            <button onclick="sair()" style="background: #1a1a2e; color: #FFD700;">Sair</button>
+        </div>
+        <div class="calculadora">
+            <div id="badgeFacil" class="badge-facil">
+                📚 Essa é fácil é <span id="resultadoFacil"></span>
+            </div>
+            <div class="display" id="displayContainer">
+                <div class="expressao-display" id="expressaoDisplay"></div>
+                <div class="resultado-display" id="resultadoDisplay">0</div>
+            </div>
+            <div class="botoes">
+                <button class="btn-funcao" onclick="limpar()">C</button>
+                <button class="btn-funcao" onclick="apagar()">⌫</button>
+                <button class="btn-funcao" onclick="operador('%')">%</button>
+                <button class="btn-operador" onclick="operador('/')">÷</button>
+
+                <button class="btn-numero" onclick="numero('7')">7</button>
+                <button class="btn-numero" onclick="numero('8')">8</button>
+                <button class="btn-numero" onclick="numero('9')">9</button>
+                <button class="btn-operador" onclick="operador('*')">×</button>
+
+                <button class="btn-numero" onclick="numero('4')">4</button>
+                <button class="btn-numero" onclick="numero('5')">5</button>
+                <button class="btn-numero" onclick="numero('6')">6</button>
+                <button class="btn-operador" onclick="operador('-')">−</button>
+
+                <button class="btn-numero" onclick="numero('1')">1</button>
+                <button class="btn-numero" onclick="numero('2')">2</button>
+                <button class="btn-numero" onclick="numero('3')">3</button>
+                <button class="btn-operador" onclick="operador('+')">+</button>
+
+                <button class="btn-numero" onclick="numero('0')" style="grid-column: span 2;">0</button>
+                <button class="btn-numero" onclick="ponto()">.</button>
+                <button class="btn-igual" onclick="calcular()" style="grid-column: span 2;">=</button>
+            </div>
+            <div id="historico" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // DADOS
+        let usuarioAtual = '';
+        let expressao = '';
+        let historicoCalculos = [];
+
+        // QUANDO A PÁGINA CARREGAR
+        window.onload = function() {
+            // Verificar se tem usuário salvo
+            let usuarioSalvo = localStorage.getItem('usuarioAtual');
+            if (usuarioSalvo) {
+                usuarioAtual = usuarioSalvo;
+                mostrarCalculadora();
+            }
+            
+            // Carregar histórico
+            let histSalvo = localStorage.getItem('historico');
+            if (histSalvo) {
+                historicoCalculos = JSON.parse(histSalvo);
+            }
+            
+            // Mostrar lista de usuários
+            mostrarUsuarios();
+            
+            // Enter no input
+            document.getElementById('nomeInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    entrar();
+                }
+            });
+        };
+
+        // FUNÇÃO PARA AJUSTAR TAMANHO DA FONTE
+        function ajustarTamanhoFonte() {
+            const resultadoDisplay = document.getElementById('resultadoDisplay');
+            const expressaoDisplay = document.getElementById('expressaoDisplay');
+            const container = document.getElementById('displayContainer');
+            const maxWidth = container.clientWidth - 30; // largura máxima disponível
+            
+            // Ajustar fonte do resultado
+            let texto = resultadoDisplay.textContent;
+            let fontSize = 36; // tamanho inicial
+            
+            resultadoDisplay.style.fontSize = fontSize + 'px';
+            
+            // Reduzir fonte até caber
+            while (resultadoDisplay.scrollWidth > maxWidth && fontSize > 12) {
+                fontSize -= 2;
+                resultadoDisplay.style.fontSize = fontSize + 'px';
+            }
+            
+            // Ajustar fonte da expressão
+            let textoExp = expressaoDisplay.textContent;
+            let fontSizeExp = 16;
+            
+            expressaoDisplay.style.fontSize = fontSizeExp + 'px';
+            
+            while (expressaoDisplay.scrollWidth > maxWidth && fontSizeExp > 10) {
+                fontSizeExp -= 1;
+                expressaoDisplay.style.fontSize = fontSizeExp + 'px';
+            }
+        }
+
+        // FUNÇÃO ENTRAR
+        function entrar() {
+            let nome = document.getElementById('nomeInput').value.trim();
+            
+            if (nome === '') {
+                alert('Digite seu nome!');
+                return;
+            }
+            
+            // Salvar usuário
+            usuarioAtual = nome;
+            localStorage.setItem('usuarioAtual', usuarioAtual);
+            
+            // Salvar no registro de usuários
+            let usuarios = JSON.parse(localStorage.getItem('usuarios') || '{}');
+            if (!usuarios[nome]) {
+                usuarios[nome] = {
+                    nome: nome,
+                    criadoEm: new Date().toISOString(),
+                    totalCalculos: 0,
+                    acessos: 0
+                };
+            }
+            usuarios[nome].ultimoAcesso = new Date().toISOString();
+            usuarios[nome].acessos++;
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+            
+            mostrarCalculadora();
+        }
+
+        // MOSTRAR CALCULADORA
+        function mostrarCalculadora() {
+            document.getElementById('telaLogin').style.display = 'none';
+            document.getElementById('telaCalculadora').style.display = 'block';
+            document.getElementById('nomeUsuario').textContent = '👤 ' + usuarioAtual;
+            limpar();
+        }
+
+        // SAIR
+        function sair() {
+            if (confirm('Deseja sair?')) {
+                localStorage.removeItem('usuarioAtual');
+                usuarioAtual = '';
+                document.getElementById('telaLogin').style.display = 'block';
+                document.getElementById('telaCalculadora').style.display = 'none';
+                document.getElementById('nomeInput').value = '';
+                mostrarUsuarios();
+            }
+        }
+
+        // MOSTRAR USUÁRIOS SALVOS
+        function mostrarUsuarios() {
+            let div = document.getElementById('listaUsuarios');
+            let usuarios = JSON.parse(localStorage.getItem('usuarios') || '{}');
+            let lista = Object.values(usuarios);
+            
+            if (lista.length === 0) {
+                div.innerHTML = '';
+                return;
+            }
+            
+            let html = '<h3>Usuários salvos:</h3>';
+            lista.sort((a, b) => new Date(b.ultimoAcesso) - new Date(a.ultimoAcesso));
+            
+            lista.forEach(function(user) {
+                html += '<div class="usuario-item" onclick="logarComo(\'' + user.nome + '\')">';
+                html += '<span>' + user.nome + '</span>';
+                html += '<span style="font-size:11px;">' + user.acessos + ' acessos</span>';
+                html += '</div>';
+            });
+            
+            div.innerHTML = html;
+        }
+
+        // LOGAR COMO USUÁRIO EXISTENTE
+        function logarComo(nome) {
+            document.getElementById('nomeInput').value = nome;
+            entrar();
+        }
+
+        // FUNÇÕES DA CALCULADORA
+        function numero(num) {
+            expressao += num;
+            atualizarDisplay();
+        }
+
+        function operador(op) {
+            let ultimo = expressao.slice(-1);
+            let operadores = ['+', '-', '*', '/', '%'];
+            
+            if (operadores.includes(ultimo)) {
+                expressao = expressao.slice(0, -1) + op;
+            } else if (expressao !== '') {
+                expressao += op;
+            }
+            atualizarDisplay();
+        }
+
+        function ponto() {
+            let partes = expressao.split(/[\+\-\*\/\%]/);
+            let ultimaParte = partes[partes.length - 1];
+            
+            if (!ultimaParte.includes('.')) {
+                if (ultimaParte === '') {
+                    expressao += '0.';
+                } else {
+                    expressao += '.';
+                }
+            }
+            atualizarDisplay();
+        }
+
+        function calcular() {
+            if (expressao === '') return;
+            
+            try {
+                let expr = expressao.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+                let resultado = eval(expr);
+                
+                let resultadoFormatado;
+                if (Number.isInteger(resultado)) {
+                    resultadoFormatado = resultado.toString();
+                } else {
+                    resultadoFormatado = parseFloat(resultado.toFixed(8)).toString();
+                }
+                
+                // Salvar no histórico
+                historicoCalculos.unshift({
+                    expressao: expressao,
+                    resultado: resultadoFormatado
+                });
+                
+                if (historicoCalculos.length > 10) {
+                    historicoCalculos.pop();
+                }
+                
+                localStorage.setItem('historico', JSON.stringify(historicoCalculos));
+                
+                // Verificar se é fácil
+                let ehFacil = /^\d[\+\-]\d$/.test(expressao.replace(/\s+/g, '')) || 
+                              /^\d\*\d$/.test(expressao.replace(/\s+/g, ''));
+                
+                if (ehFacil) {
+                    document.getElementById('badgeFacil').style.display = 'block';
+                    document.getElementById('resultadoFacil').textContent = resultadoFormatado;
+                    setTimeout(function() {
+                        document.getElementById('badgeFacil').style.display = 'none';
+                    }, 3000);
+                }
+                
+                // Atualizar displays
+                document.getElementById('expressaoDisplay').textContent = expressao + ' =';
+                document.getElementById('resultadoDisplay').textContent = resultadoFormatado;
+                
+                expressao = resultadoFormatado;
+                
+                atualizarHistorico();
+                ajustarTamanhoFonte();
+                
+                // Atualizar contador de cálculos
+                let usuarios = JSON.parse(localStorage.getItem('usuarios') || '{}');
+                if (usuarios[usuarioAtual]) {
+                    usuarios[usuarioAtual].totalCalculos++;
+                    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                }
+                
+            } catch (erro) {
+                document.getElementById('resultadoDisplay').textContent = 'Erro';
+                document.getElementById('expressaoDisplay').textContent = '';
+                setTimeout(limpar, 1000);
+            }
+        }
+
+        function limpar() {
+            expressao = '';
+            document.getElementById('expressaoDisplay').textContent = '';
+            document.getElementById('resultadoDisplay').textContent = '0';
+            document.getElementById('resultadoDisplay').style.fontSize = '36px';
+            document.getElementById('badgeFacil').style.display = 'none';
+        }
+
+        function apagar() {
+            expressao = expressao.slice(0, -1);
+            atualizarDisplay();
+        }
+
+        function atualizarDisplay() {
+            if (expressao === '') {
+                document.getElementById('expressaoDisplay').textContent = '';
+                document.getElementById('resultadoDisplay').textContent = '0';
+                document.getElementById('resultadoDisplay').style.fontSize = '36px';
+            } else {
+                document.getElementById('expressaoDisplay').textContent = expressao;
+                document.getElementById('resultadoDisplay').textContent = '0';
+            }
+            
+            // Ajustar tamanho da fonte da expressão
+            setTimeout(ajustarTamanhoFonte, 10);
+        }
+
+        function atualizarHistorico() {
+            let div = document.getElementById('historico');
+            if (historicoCalculos.length === 0) {
+                div.innerHTML = '';
+                return;
+            }
+            
+            let html = '<h4>Histórico:</h4>';
+            historicoCalculos.forEach(function(item) {
+                html += '<div style="background:#f0f0f0;padding:8px;margin:5px 0;border-radius:5px;word-wrap:break-word;">';
+                html += item.expressao + ' = ' + item.resultado;
+                html += '</div>';
+            });
+            
+            div.innerHTML = html;
+        }
+
+        // TECLADO
+        document.addEventListener('keydown', function(e) {
+            if (usuarioAtual === '') return;
+            
+            if (e.key >= '0' && e.key <= '9') numero(e.key);
+            else if (e.key === '+') operador('+');
+            else if (e.key === '-') operador('-');
+            else if (e.key === '*') operador('*');
+            else if (e.key === '/') operador('/');
+            else if (e.key === '.') ponto();
+            else if (e.key === 'Enter') {
+                e.preventDefault();
+                calcular();
+            }
+            else if (e.key === 'Escape') limpar();
+            else if (e.key === 'Backspace') {
+                e.preventDefault();
+                apagar();
+            }
+        });
+
+        // Ajustar tamanho quando redimensionar
+        window.addEventListener('resize', function() {
+            if (usuarioAtual !== '') {
+                ajustarTamanhoFonte();
+            }
+        });
+
+        console.log('✅ CHAMITO 999 carregado com sucesso!');
+    </script>
+</body>
+</html>
